@@ -1,0 +1,4 @@
+{
+  "DatabaseConnection": "Host=aws-1-ap-southeast-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<password>;SSL Mode=Require;Trust Server Certificate=true",
+  "WeatherApiKey": "<openweathermap-api-key>"
+}
