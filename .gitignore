@@ -7,3 +7,4 @@ dist/
 weather-api-key.txt
 *.key
 *.csproj.user
+ecokoin.local.json

@@ -62,7 +62,7 @@ dotnet build EcoKoin.sln
 dotnet run --project src\EcoKoin.WPF
 ```
 
-Connection string tidak disimpan di repo; minta ke tim lewat kanal privat. Set `ECOKOIN_WEATHER_API_KEY` untuk fitur cuaca. Panduan lengkap (dan cara menjalankan kondisi repo saat ini): [docs/07-setup.md](docs/07-setup.md).
+Connection string tidak disimpan di repo; minta ke tim lewat kanal privat. Tanpa terminal: salin `src/EcoKoin.WPF/ecokoin.local.json.example` menjadi `ecokoin.local.json` dan isi nilainya (file ini di-git-ignore). Untuk produksi/demo, deploy `EcoKoin.Api` dan isi hanya `ApiBaseUrl`: password database dan API key cuaca tinggal di server ([docs/09-api.md](docs/09-api.md)). Set `ECOKOIN_WEATHER_API_KEY` untuk fitur cuaca. Panduan lengkap (dan cara menjalankan kondisi repo saat ini): [docs/07-setup.md](docs/07-setup.md).
 
 ## Dokumentasi
 
@@ -76,6 +76,7 @@ Connection string tidak disimpan di repo; minta ke tim lewat kanal privat. Set `
 | [Prototipe WinForms](docs/06-winforms-prototype.md) | Konsep PBO, akses PostgreSQL |
 | [Setup & Menjalankan](docs/07-setup.md) | Prasyarat, build, konfigurasi |
 | [Status & Roadmap](docs/08-status-roadmap.md) | Matriks fitur, masalah, langkah berikutnya |
+| [EcoKoin API](docs/09-api.md) | Backend yang di-deploy, endpoint, pengamanan, cara deploy |
 
 Indeks lengkap: [docs/README.md](docs/README.md).
 

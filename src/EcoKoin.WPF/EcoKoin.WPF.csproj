@@ -17,4 +17,9 @@
     <Resource Include="Assets\Images\*.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Per-machine secrets (git-ignored): copied next to the exe when present so the app starts without environment variables. -->
+    <Content Include="ecokoin.local.json" Condition="Exists('ecokoin.local.json')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

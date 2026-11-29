@@ -25,7 +25,8 @@ Branch kerja per anggota (`544058`, `534030`, `539400`); perubahan masuk ke `mai
 
 ## Konfigurasi
 
-1. **Koneksi database** (wajib, jangan dikomit). Format connection string Npgsql; ganti placeholder dengan data dari penyedia hosting:
+0. **Cara paling mudah untuk demo: file `ecokoin.local.json`** (tanpa terminal). Salin `src/EcoKoin.WPF/ecokoin.local.json.example` menjadi `src/EcoKoin.WPF/ecokoin.local.json`, isi `DatabaseConnection` dan `WeatherApiKey`. File ini di-git-ignore dan otomatis disalin ke folder keluaran saat build, jadi aplikasi cukup dibuka tanpa mengatur environment variable. Untuk hasil `dotnet publish` atau zip rilis, taruh file yang sama di samping `EcoKoin.WPF.exe` (bagikan lewat kanal privat, jangan dikomit). Environment variable selalu menang atas file ini.
+1. **Koneksi database** lewat environment variable (alternatif; jangan dikomit). Format connection string Npgsql; ganti placeholder dengan data dari penyedia hosting:
    ```powershell
    # hanya untuk sesi PowerShell ini
    $env:ECOKOIN_DB_CONNECTION = "Host=<host>;Port=5432;Database=<db>;Username=<user>;Password=<password>;SSL Mode=Require"

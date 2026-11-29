@@ -227,8 +227,18 @@ Rupiah     = kWhHemat × 1444.70     (tarif listrik, Rp/kWh)
 ### `WeatherService`
 | Member | Perilaku |
 |---|---|
-| `FetchCurrentWeather()` | `GET https://api.openweathermap.org/data/2.5/weather?q={CityName}&units=metric&appid={ApiKey}`; memetakan `main.temp`, `main.humidity`, `weather[0].main`, `clouds.all`; cache `CacheMinutes`; saat gagal mengembalikan cache terakhir bila ada, selain itu melempar `WeatherUnavailableException` |
+| `FetchCurrentWeather()` | meminta data ke `IWeatherProvider`; cache `CacheMinutes`; saat gagal mengembalikan cache terakhir bila ada, selain itu melempar `WeatherUnavailableException` |
 | `GetBrightnessRecommendation(WeatherData)` | `Cloudiness >= 60` → "Turunkan kecerahan ke 40%"; `30–59` → "Turunkan kecerahan ke 60%"; `< 30` → "Kecerahan sudah optimal" |
+
+### `IWeatherProvider` dan `OpenWeatherMapProvider`
+`WeatherService` tidak tahu dari mana data cuaca berasal; sumbernya disuntikkan lewat `IWeatherProvider.GetCurrentAsync(city, timestamp, ct)`. Semua kegagalan dilaporkan sebagai `WeatherUnavailableException`, pembatalan sebagai `OperationCanceledException`.
+
+| Implementasi | Perilaku |
+|---|---|
+| `OpenWeatherMapProvider` | `GET https://api.openweathermap.org/data/2.5/weather?q={city}&units=metric&appid={ApiKey}`; memetakan `main.temp`, `main.humidity`, `weather[0].main`, `clouds.all`. API key dipegang pemanggil, cocok untuk pengembangan dan tes |
+| (rencana) provider proxy | memanggil backend sendiri yang memegang API key, sehingga key tidak pernah ada di PC pengguna; backend juga dapat melakukan cache dan pembatasan laju |
+
+Konstruktor lama `WeatherService(HttpClient, WeatherOptions, IClock)` tetap ada dan membungkus `OpenWeatherMapProvider`.
 
 ### `IAppRepository` dan `PostgresRepository`
 `IAppRepository` adalah antarmuka akses data **async** (semua method mengembalikan `Task` dan menerima `CancellationToken`). Implementasi produksi: `PostgresRepository` (Npgsql, server PostgreSQL remote). `DatabaseConfig.CreateFromEnvironment()` membuatnya dari environment variable `ECOKOIN_DB_CONNECTION`; bila variabel kosong, melempar `InvalidOperationException` dengan petunjuk (tanpa menampilkan connection string). Semua query diparameterisasi dan penulisan multi-tabel memakai transaksi.
