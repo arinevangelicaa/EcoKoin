@@ -55,6 +55,13 @@ namespace EcoKoin.Services
             }
         }
 
+        /// <summary>Checks that the server is reachable (no sign-in needed). Throws when it is not.</summary>
+        public async Task PingAsync(CancellationToken ct = default)
+        {
+            using var response = await _connection.SendRawAsync(HttpMethod.Get, "health", null, ct).ConfigureAwait(false);
+            await ApiConnection.EnsureSuccessAsync(response, ct).ConfigureAwait(false);
+        }
+
         public void SignOut() => _connection.Token = null;
     }
 }
