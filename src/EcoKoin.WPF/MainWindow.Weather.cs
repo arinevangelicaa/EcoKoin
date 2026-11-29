@@ -33,6 +33,10 @@ namespace EcoKoin.WPF
                     return value;
             }
 
+            string? fromSettings = LocalSettings.Current.WeatherApiKey;
+            if (!string.IsNullOrEmpty(fromSettings))
+                return fromSettings;
+
             try
             {
                 string localFile = System.IO.Path.Combine(AppContext.BaseDirectory, "weather-api-key.txt");
