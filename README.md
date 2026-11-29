@@ -4,6 +4,18 @@ EcoKoin adalah aplikasi desktop berbasis C# (WPF) yang dirancang untuk mendukung
 
 > *Small Steps, Big Impact*
 
+## Unduh EcoKoin Final
+
+> **Untuk responsi dan penggunaan sehari-hari, pilih EcoKoin Final.** [Unduh EcoKoin-Final-win-x64.zip](https://github.com/arinevangelicaa/EcoKoin/releases/download/ecokoin-final/EcoKoin-Final-win-x64.zip).
+
+1. Unduh ZIP versi **EcoKoin Final** dan ekstrak isinya.
+2. Jalankan `EcoKoin.WPF.exe`. Paket menyertakan runtime .NET.
+3. Hubungkan perangkat ke internet. Pengguna baru dapat memilih **Daftar akun** pada halaman Login.
+
+Versi final terhubung melalui HTTPS ke EcoKoin API di Railway. API menggunakan PostgreSQL remote di Supabase dan meneruskan permintaan cuaca ke OpenWeatherMap. Pengguna dapat menjalankan paket final tanpa menyiapkan server PostgreSQL lokal, connection string, atau API key cuaca.
+
+**Versi lama (arsip).** Build sebelumnya mendokumentasikan tahap pengembangan, termasuk varian yang menggunakan penyimpanan lokal atau koneksi langsung ke PostgreSQL yang perlu dikonfigurasi. Gunakan **EcoKoin Final** untuk demo dan penilaian.
+
 ## EcoKoin Team
 Ketua Kelompok: Adnan Abdul Majid - 24/544058/TK/60471
 - Anggota 1: Arin Evangelica Patabang - 24/534030/TK/59182
@@ -34,18 +46,16 @@ Skema PostgreSQL berisi enam tabel: `USERS`, `DAILY_QUESTS`, `ECO_PETS`, `POWER_
 
 ## Menjalankan
 
-**Dari paket Windows** — ekstrak ZIP, lalu buka `EcoKoin.WPF.exe`. Internet diperlukan untuk mengakses API. Pengguna baru bisa memilih **Daftar akun**. Mode bawaan memakai alamat API yang sudah dikonfigurasi di aplikasi.
-
 **Dari kode sumber** — jalankan dari root repositori di Windows dengan .NET SDK 10.
 
 ```powershell
 dotnet run --project src/EcoKoin.WPF/EcoKoin.WPF.csproj
 ```
 
-**Membuat paket Windows x64** — distribusikan seluruh isi folder hasil publish, termasuk DLL yang diperlukan.
+**Membuat EXE single-file untuk Windows x64**
 
 ```powershell
-dotnet publish src/EcoKoin.WPF/EcoKoin.WPF.csproj -c Release -r win-x64 --self-contained -o dist/EcoKoin
+dotnet publish src/EcoKoin.WPF/EcoKoin.WPF.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o dist/EcoKoin_Final
 ```
 
 **Menjalankan pengujian otomatis**
