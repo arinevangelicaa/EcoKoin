@@ -112,7 +112,9 @@ namespace EcoKoin.WPF
             DashboardViewModel dashboard, HttpClient httpClient, IClock clock, Func<WelcomePreferences> loadPreferences)
         {
             var timer = new DispatcherTimer { Interval = WeatherRefreshInterval };
-            string apiKey = ReadWeatherApiKey();
+            // Dengan EcoKoin API, cuaca diambil lewat server (kunci OpenWeatherMap tidak ada di PC pengguna).
+            var api = (System.Windows.Application.Current as App)?.Api;
+            string apiKey = api is null ? ReadWeatherApiKey() : "";
             string? currentCity = null;
             WeatherService? service = null;
             CancellationTokenSource? pendingRequest = null;
@@ -164,19 +166,22 @@ namespace EcoKoin.WPF
                 pendingRequest?.Cancel();
                 pendingRequest = null;
 
-                if (string.IsNullOrEmpty(apiKey))
+                if (api is null && string.IsNullOrEmpty(apiKey))
                 {
                     dashboard.ShowWeatherStatus("Cuaca tidak tersedia", "API key OpenWeatherMap belum dikonfigurasi.");
                     return;
                 }
 
                 // One service per selected city keeps responses and cached data from different cities separate.
-                service = new WeatherService(httpClient, new WeatherOptions
+                var weatherOptions = new WeatherOptions
                 {
                     City = city,
                     ApiKey = apiKey,
                     CacheMinutes = (int)WeatherRefreshInterval.TotalMinutes
-                }, clock);
+                };
+                service = api is null
+                    ? new WeatherService(httpClient, weatherOptions, clock)
+                    : new WeatherService(new ProxyWeatherProvider(api), weatherOptions, clock);
                 dashboard.ShowWeatherStatus("Memuat cuaca…", "Mengambil data OpenWeatherMap.");
                 await RefreshAsync();
             }
