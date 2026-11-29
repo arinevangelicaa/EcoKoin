@@ -6,7 +6,7 @@ EcoKoin adalah aplikasi desktop berbasis C# (WPF) yang dirancang untuk mendukung
 
 ## Unduh EcoKoin Final
 
-> **Untuk responsi dan penggunaan sehari-hari, pilih EcoKoin Final.** [Unduh EcoKoin-Final-win-x64.zip](https://github.com/arinevangelicaa/EcoKoin/releases/download/ecokoin-final/EcoKoin-Final-win-x64.zip).
+> **Untuk menginstall aplikasi, pilih EcoKoin Final.** [Unduh EcoKoin-Final-win-x64.zip](https://github.com/arinevangelicaa/EcoKoin/releases/download/ecokoin-final/EcoKoin-Final-win-x64.zip).
 
 1. Unduh ZIP versi **EcoKoin Final** dan ekstrak isinya.
 2. Jalankan `EcoKoin.WPF.exe`. Paket menyertakan runtime .NET.
@@ -14,7 +14,7 @@ EcoKoin adalah aplikasi desktop berbasis C# (WPF) yang dirancang untuk mendukung
 
 Versi final terhubung melalui HTTPS ke EcoKoin API di Railway. API menggunakan PostgreSQL remote di Supabase dan meneruskan permintaan cuaca ke OpenWeatherMap. Pengguna dapat menjalankan paket final tanpa menyiapkan server PostgreSQL lokal, connection string, atau API key cuaca.
 
-**Versi lama (arsip).** Build sebelumnya mendokumentasikan tahap pengembangan, termasuk varian yang menggunakan penyimpanan lokal atau koneksi langsung ke PostgreSQL yang perlu dikonfigurasi. Gunakan **EcoKoin Final** untuk demo dan penilaian.
+**Versi lama (arsip).** Build sebelumnya mendokumentasikan tahap pengembangan, termasuk pada versi yang menggunakan penyimpanan lokal atau koneksi langsung ke PostgreSQL yang perlu dikonfigurasi. Gunakan **EcoKoin Final** untuk demo dan penilaian.
 
 ## EcoKoin Team
 Ketua Kelompok: Adnan Abdul Majid - 24/544058/TK/60471
