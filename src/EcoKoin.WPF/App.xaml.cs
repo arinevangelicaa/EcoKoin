@@ -16,7 +16,7 @@ namespace EcoKoin.WPF
 
             try
             {
-                // Koneksi PostgreSQL dibaca dari environment variable ECOKOIN_DB_CONNECTION.
+                // Koneksi PostgreSQL dibaca dari environment variable ECOKOIN_DB_CONNECTION, atau dari ecokoin.local.json di samping aplikasi.
                 Accounts = new AccountService(DatabaseConfig.CreateFromEnvironment());
                 await Accounts.InitializeAsync();
             }
@@ -26,8 +26,9 @@ namespace EcoKoin.WPF
                 System.Diagnostics.Trace.TraceError("EcoKoin database startup failed: {0}", ex.GetType().Name);
                 MessageBox.Show(
                     "EcoKoin tidak dapat terhubung ke database PostgreSQL.\n\n" +
-                    "Pastikan environment variable " + DatabaseConfig.ConnectionStringVariable +
-                    " sudah diatur, misalnya (PowerShell):\n" +
+                    "Letakkan file " + LocalSettings.FileName + " di folder yang sama dengan EcoKoin.WPF.exe " +
+                    "(lihat " + LocalSettings.FileName + ".example), atau atur environment variable " +
+                    DatabaseConfig.ConnectionStringVariable + ", misalnya (PowerShell):\n" +
                     "  setx " + DatabaseConfig.ConnectionStringVariable +
                     " \"Host=<host>;Port=5432;Database=<db>;Username=<user>;Password=<password>\"\n\n" +
                     "Lalu tutup dan buka kembali aplikasi. Periksa juga koneksi internet dan hak akses pengguna database.",
