@@ -15,10 +15,11 @@ namespace EcoKoin.Services
         /// <summary>No settings at all (file missing or unreadable).</summary>
         public static LocalSettings Empty { get; } = new(null, null);
 
-        public LocalSettings(string? databaseConnection, string? weatherApiKey)
+        public LocalSettings(string? databaseConnection, string? weatherApiKey, string? apiBaseUrl = null)
         {
             DatabaseConnection = Clean(databaseConnection);
             WeatherApiKey = Clean(weatherApiKey);
+            ApiBaseUrl = Clean(apiBaseUrl);
         }
 
         /// <summary>Npgsql connection string (key=value format), or null when not set.</summary>
@@ -26,6 +27,9 @@ namespace EcoKoin.Services
 
         /// <summary>OpenWeatherMap API key, or null when not set.</summary>
         public string? WeatherApiKey { get; }
+
+        /// <summary>Address of the EcoKoin API (not a secret), or null when the app should talk to the database directly.</summary>
+        public string? ApiBaseUrl { get; }
 
         private static readonly Lazy<LocalSettings> Default = new(() => LoadFrom(AppContext.BaseDirectory));
 
@@ -50,7 +54,8 @@ namespace EcoKoin.Services
 
                 return new LocalSettings(
                     ReadString(doc.RootElement, "DatabaseConnection"),
-                    ReadString(doc.RootElement, "WeatherApiKey"));
+                    ReadString(doc.RootElement, "WeatherApiKey"),
+                    ReadString(doc.RootElement, "ApiBaseUrl"));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
