@@ -67,3 +67,33 @@ public sealed class LocalSettingsTests : IDisposable
         Assert.Null(DatabaseConfig.GetConnectionString(LocalSettings.Empty));
     }
 }
+
+public class ApiConfigTests
+{
+    [Theory]
+    [InlineData("https://ecokoin.example.com", "https://ecokoin.example.com/")]
+    [InlineData("https://ecokoin.example.com/", "https://ecokoin.example.com/")]
+    [InlineData("  https://x.up.railway.app/api  ", "https://x.up.railway.app/api/")]
+    [InlineData("http://localhost:5080", "http://localhost:5080/")]
+    [InlineData("http://127.0.0.1:5080/", "http://127.0.0.1:5080/")]
+    public void Parse_AcceptsHttpsAndLocalhostAndAddsTrailingSlash(string raw, string expected)
+        => Assert.Equal(expected, ApiConfig.Parse(raw).AbsoluteUri);
+
+    [Theory]
+    [InlineData("http://ecokoin.example.com")]
+    [InlineData("ftp://ecokoin.example.com")]
+    [InlineData("not a url")]
+    [InlineData("ecokoin.example.com")]
+    public void Parse_RejectsClearTextAndInvalidAddresses(string raw)
+        => Assert.Throws<InvalidOperationException>(() => ApiConfig.Parse(raw));
+
+    [SkippableFact]
+    public void GetBaseUri_UsesTheLocalSettingsFile_WhenTheEnvironmentVariableIsUnset()
+    {
+        Skip.If(!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ApiConfig.BaseUrlVariable)),
+            "ECOKOIN_API_URL is set on this machine; the environment variable wins by design.");
+
+        Assert.Equal("https://api.example.com/", ApiConfig.GetBaseUri(new LocalSettings(null, null, "https://api.example.com"))!.AbsoluteUri);
+        Assert.Null(ApiConfig.GetBaseUri(LocalSettings.Empty));
+    }
+}
