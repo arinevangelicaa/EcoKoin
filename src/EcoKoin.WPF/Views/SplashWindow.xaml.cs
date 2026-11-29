@@ -27,6 +27,7 @@ namespace EcoKoin.WPF.Views
             _loadingTimer.Stop();
             // Frontend demo: show Login before Dashboard, not a pre-authenticated session.
             var login = new LoginWindow();
+            EcoKoin.WPF.Models.WindowPlacement.Inherit(this, login);
             Application.Current.MainWindow = login;
             login.Show();
             Close();

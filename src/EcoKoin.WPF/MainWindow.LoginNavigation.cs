@@ -8,6 +8,7 @@ namespace EcoKoin.WPF
         public void ShowFullLogin()
         {
             var login = new LoginWindow();
+            EcoKoin.WPF.Models.WindowPlacement.Inherit(this, login);
 
             Application.Current.MainWindow = login;
 
