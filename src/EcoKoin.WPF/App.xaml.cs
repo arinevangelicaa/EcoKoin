@@ -17,12 +17,11 @@ namespace EcoKoin.WPF
         {
             base.OnStartup(e);
 
-            // True also for an invalid address, so the message below points at the API setting and not at the database.
-            bool useApi = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ApiConfig.BaseUrlVariable))
-                          || LocalSettings.Current.ApiBaseUrl is not null;
+            // API adalah mode bawaan; mode langsung ke database hanya bila ada connection string (mesin pengembang).
+            bool useApi = ApiConfig.IsApiMode();
             try
             {
-                // Bila ECOKOIN_API_URL / ApiBaseUrl diatur, semua data lewat EcoKoin API (aplikasi tidak memegang password database).
+                // Mode API: semua data lewat EcoKoin API (alamat bawaan ada di ApiConfig; aplikasi tidak memegang password database).
                 var apiUri = ApiConfig.GetBaseUri();
                 if (apiUri is not null)
                 {

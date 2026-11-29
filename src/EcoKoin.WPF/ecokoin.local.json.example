@@ -1,7 +1,6 @@
 {
-  "ApiBaseUrl": "https://<your-ecokoin-api>.up.railway.app",
-
-  "_comment": "Normal use needs ONLY ApiBaseUrl above. The two settings below are for development without the API (the app then talks to the database and OpenWeatherMap directly). Delete them when using the API.",
+  "_comment": "Normal users need NO file at all: the app uses its built-in API address. Everything below is optional. ApiBaseUrl overrides the built-in address (for example a local server). DatabaseConnection and WeatherApiKey are for developers who want the app to talk to the database and OpenWeatherMap directly (no API); do not combine them with ApiBaseUrl.",
+  "ApiBaseUrl": "http://localhost:5080",
   "DatabaseConnection": "Host=aws-1-ap-southeast-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<password>;SSL Mode=Require;Trust Server Certificate=true",
   "WeatherApiKey": "<openweathermap-api-key>"
 }

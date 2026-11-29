@@ -87,13 +87,51 @@ public class ApiConfigTests
     public void Parse_RejectsClearTextAndInvalidAddresses(string raw)
         => Assert.Throws<InvalidOperationException>(() => ApiConfig.Parse(raw));
 
-    [SkippableFact]
-    public void GetBaseUri_UsesTheLocalSettingsFile_WhenTheEnvironmentVariableIsUnset()
-    {
-        Skip.If(!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ApiConfig.BaseUrlVariable)),
-            "ECOKOIN_API_URL is set on this machine; the environment variable wins by design.");
+    private static bool EnvSet(string name) => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(name));
 
-        Assert.Equal("https://api.example.com/", ApiConfig.GetBaseUri(new LocalSettings(null, null, "https://api.example.com"))!.AbsoluteUri);
-        Assert.Null(ApiConfig.GetBaseUri(LocalSettings.Empty));
+    [SkippableFact]
+    public void GetBaseUri_ExplicitSettingsFileWins()
+    {
+        Skip.If(EnvSet(ApiConfig.BaseUrlVariable), "ECOKOIN_API_URL is set on this machine; the environment variable wins by design.");
+
+        var local = new LocalSettings(null, null, "https://api.example.com");
+
+        Assert.True(ApiConfig.IsApiMode(local));
+        Assert.Equal("https://api.example.com/", ApiConfig.GetBaseUri(local)!.AbsoluteUri);
     }
+
+    [SkippableFact]
+    public void GetBaseUri_WithNothingConfigured_UsesTheBuiltInAddress()
+    {
+        Skip.If(EnvSet(ApiConfig.BaseUrlVariable) || EnvSet(DatabaseConfig.ConnectionStringVariable),
+            "ECOKOIN_API_URL or ECOKOIN_DB_CONNECTION is set on this machine.");
+
+        Assert.True(ApiConfig.IsApiMode(LocalSettings.Empty));
+        Assert.Equal(ApiConfig.DefaultBaseUrl + "/", ApiConfig.GetBaseUri(LocalSettings.Empty)!.AbsoluteUri);
+    }
+
+    [SkippableFact]
+    public void GetBaseUri_WithOnlyADatabaseConnection_MeansDirectDatabaseMode()
+    {
+        Skip.If(EnvSet(ApiConfig.BaseUrlVariable), "ECOKOIN_API_URL is set on this machine.");
+
+        var developer = new LocalSettings("Host=h;Password=p", null);
+
+        Assert.False(ApiConfig.IsApiMode(developer));
+        Assert.Null(ApiConfig.GetBaseUri(developer));
+    }
+
+    [SkippableFact]
+    public void GetBaseUri_ExplicitAddressBeatsADatabaseConnection()
+    {
+        Skip.If(EnvSet(ApiConfig.BaseUrlVariable), "ECOKOIN_API_URL is set on this machine.");
+
+        var both = new LocalSettings("Host=h;Password=p", null, "https://api.example.com");
+
+        Assert.True(ApiConfig.IsApiMode(both));
+    }
+
+    [Fact]
+    public void DefaultBaseUrl_IsAValidHttpsAddress()
+        => Assert.StartsWith("https://", ApiConfig.Parse(ApiConfig.DefaultBaseUrl).AbsoluteUri);
 }
