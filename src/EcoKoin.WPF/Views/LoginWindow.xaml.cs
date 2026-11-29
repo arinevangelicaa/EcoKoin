@@ -200,6 +200,7 @@ namespace EcoKoin.WPF.Views
                 }
 
                 var dashboard = new MainWindow();
+                WindowPlacement.Inherit(this, dashboard); // stay full screen / same size and place
 
                 Application.Current.MainWindow = dashboard;
 
