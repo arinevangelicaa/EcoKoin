@@ -13,9 +13,10 @@ Hanya API yang di-deploy. Aplikasi desktop tetap dibagikan sebagai exe/zip; alam
 
 | Mode | Kapan | Rahasia di PC pengguna |
 |---|---|---|
-| **API** (produksi/demo) | `ApiBaseUrl` di `ecokoin.local.json` atau env `ECOKOIN_API_URL` diatur | tidak ada (hanya token sesi, dienkripsi DPAPI bila "Ingat saya") |
-| Langsung ke database (pengembangan) | alamat API tidak diatur; memakai `DatabaseConnection` / `ECOKOIN_DB_CONNECTION` | password database dan API key cuaca |
+| **API** (bawaan: produksi/demo) | tidak ada konfigurasi apa pun: alamat API bawaan (`ApiConfig.DefaultBaseUrl`) dipakai; bisa diganti lewat `ApiBaseUrl` di `ecokoin.local.json` atau env `ECOKOIN_API_URL` | tidak ada (hanya token sesi, dienkripsi DPAPI bila "Ingat saya") |
+| Langsung ke database (pengembangan) | hanya bila ada `DatabaseConnection` / `ECOKOIN_DB_CONNECTION` dan alamat API **tidak** diatur eksplisit | password database dan API key cuaca |
 
+Urutan keputusan: alamat API eksplisit (env atau file) → bila tidak ada dan ada connection string database, mode langsung → selain itu alamat bawaan. Pengguna biasa cukup membuka aplikasi. Alamat API bukan rahasia (hanya tujuan panggilan), jadi aman dibangun ke dalam aplikasi; bila domain hosting berubah, ganti `DefaultBaseUrl` lalu build ulang, atau sementara pakai `ApiBaseUrl`.
 Alamat API harus `https://` (`http://` hanya untuk `localhost`); alamat lain ditolak agar password tidak dikirim polos.
 
 ## Variabel lingkungan di server
@@ -71,14 +72,14 @@ export ECOKOIN_WEATHER_API_KEY="<key>"          # opsional
 ASPNETCORE_URLS=http://localhost:5080 dotnet run --project src/EcoKoin.Api
 ```
 
-Lalu isi `ApiBaseUrl` dengan `http://localhost:5080` di `ecokoin.local.json` dan jalankan aplikasi WPF di Windows.
+Lalu isi `ApiBaseUrl` dengan `http://localhost:5080` di `ecokoin.local.json` (atau env `ECOKOIN_API_URL`) dan jalankan aplikasi WPF di Windows.
 
 ## Deploy (contoh Railway)
 
 1. Buat proyek Railway dari repo GitHub ini. `Dockerfile` di root dipakai otomatis.
 2. Di tab Variables isi `ECOKOIN_DB_CONNECTION`, `ECOKOIN_JWT_SECRET`, `ECOKOIN_WEATHER_API_KEY`. Jangan masukkan ke repo.
 3. Generate domain publik; cek `https://<domain>/health` mengembalikan `{"status":"ok"}`.
-4. Isi `ApiBaseUrl` di `ecokoin.local.json` dengan domain itu (tanpa rahasia lain), lalu bagikan aplikasi.
+4. Ubah `ApiConfig.DefaultBaseUrl` ke domain itu bila berbeda, build ulang, lalu bagikan aplikasi. Pengguna tidak perlu mengatur apa pun.
 
 Hosting lain yang menjalankan Docker (Render, Fly.io, Azure App Service) bekerja dengan cara yang sama. Biaya dan batas gratis berubah-ubah; periksa halaman harga penyedia sebelum mendaftar. Hosting memberi port lewat variabel `PORT`, yang sudah ditangani `Dockerfile`.
 
