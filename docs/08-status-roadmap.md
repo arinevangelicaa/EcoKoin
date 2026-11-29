@@ -6,6 +6,8 @@ Snapshot: 2026-11-24, branch `544058`. Persyaratan tugas **tidak mengizinkan dat
 
 Update 2026-11-24 (sore): `origin/main` (PR #29–#36 dari tim UI: cuaca, quest Power Saver, Ingat saya, dashboard dengan data nyata) sudah digabung ke `544058`. Method repository baru dari tim UI dipindahkan ke `IAppRepository` (async), `PostgresRepository`, dan suite kontrak; seluruh pemanggil di `EcoKoin.WPF` memakai API async. Suite tes (283 tes) lulus di SQLite dan PostgreSQL. UI belum diuji pada Windows.
 
+Update 2026-11-25: ditambahkan **`EcoKoin.Api`** (ASP.NET Core) agar password database dan API key cuaca tidak ada di PC pengguna. Aplikasi WPF masuk ke mode API bila `ApiBaseUrl` diatur; mode langsung ke database tetap ada untuk pengembangan. API sudah dites (otentikasi, isolasi antar pengguna, aturan quest, klien) dan dijalankan terhadap PostgreSQL lokal; **belum di-deploy ke hosting** dan **UI WPF mode API belum diuji di Windows**. Lihat [dokumen 9](09-api.md).
+
 ## Riwayat
 
 | Tahap | Isi | Referensi |
@@ -17,7 +19,8 @@ Update 2026-11-24 (sore): `origin/main` (PR #29–#36 dari tim UI: cuaca, quest 
 | UI produk | WPF dashboard (slicing Figma) + token | PR #8, #9 |
 | Backend Core | `EcoKoin.Core` + 156 tes, solusi `EcoKoin.sln` | branch `544058` |
 | Integrasi WPF | login/registrasi UI terhubung ke Core | PR #24–#28 |
-| Database remote | persyaratan tugas melarang database lokal: `IAppRepository` async + `PostgresRepository` (Npgsql), SQLite hanya untuk tes | pekerjaan saat ini |
+| Database remote | persyaratan tugas melarang database lokal: `IAppRepository` async + `PostgresRepository` (Npgsql), SQLite hanya untuk tes | PR #37 |
+| API backend | `EcoKoin.Api`, `ApiRepository`, proxy cuaca, token JWT, pembatasan laju | pekerjaan saat ini |
 
 ## Target vs saat ini
 
@@ -29,7 +32,8 @@ Legenda: ✅ sesuai target · ◐ sebagian · ✗ belum ada.
 | Penyimpanan | PostgreSQL remote, tanpa database lokal | `PostgresRepository` (Npgsql) di Core; SQLite hanya `SqliteTestRepository` di proyek tes | ✅ |
 | Antarmuka data | `IAppRepository` async + `DuplicateUsernameException` | ada; `MainViewModel` dan WPF memakainya | ✅ |
 | Skema DB | v2 (PostgreSQL) | `src/EcoKoin.Core/Database/schema.sql` + `seed.sql` (embedded resource) | ✅ |
-| Hosting database | server PostgreSQL yang dipakai tim/pengguna | **belum diputuskan** (Supabase/Neon/Railway/server kampus); connection string lewat `ECOKOIN_DB_CONNECTION` | ✗ |
+| Hosting database | server PostgreSQL yang dipakai tim/pengguna | Supabase (session pooler); connection string lewat `ECOKOIN_DB_CONNECTION` di server API | ✅ |
+| Hosting API | `EcoKoin.Api` di-deploy dan dapat diakses lewat HTTPS | kode, `Dockerfile`, dan tes siap; **belum di-deploy** | ◐ |
 | `User`, `DailyQuest` + 3 turunan, `EcoPet`, `PowerSession`, `CarbonFinancialReport` | logika domain lengkap | terimplementasi + dites | ✅ |
 | `PowerMonitorService` / `PowerScheme.Activate` | idle Win32, `powercfg` | terimplementasi dengan fake di tes; **belum diuji di Windows asli** | ◐ |
 | `WeatherService` | OpenWeatherMap + cache + rekomendasi | terimplementasi + dites dengan fake HTTP; butuh `ECOKOIN_WEATHER_API_KEY` | ✅ |
