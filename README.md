@@ -20,49 +20,41 @@ Project Junior Project TI — Departemen Teknik Elektro dan Teknologi Informasi,
 
 ## Arsitektur
 
-Aplikasi WPF dengan pola MVVM. Logika domain, service, dan akses data berada di library `EcoKoin.Core`; UI di `EcoKoin.WPF`.
+Aplikasi desktop menggunakan WPF dengan pola MVVM. Pada mode bawaan, WPF mengirim permintaan HTTPS ke `EcoKoin.Api` (ASP.NET Core di Railway). API menyimpan data akun dan aktivitas di PostgreSQL remote (Supabase) dan mengambil cuaca dari OpenWeatherMap. Pemantauan daya dan interaksi dengan perangkat Windows berjalan di aplikasi desktop.
 
-| Lapisan | Isi |
+| Komponen | Tanggung jawab |
 |---|---|
-| Model | `User`, `DailyQuest` (+ `SleepQuest`, `PowerSaverQuest`, `WeatherAdaptiveQuest`), `EcoPet`, `PowerScheme`, `PowerSession`, `WeatherData`, `CarbonFinancialReport` |
-| Service | `PowerMonitorService` (idle + skema daya), `WeatherService` (OpenWeatherMap), `IAppRepository` / `PostgresRepository` |
-| ViewModel / View | `MainViewModel`; Dashboard, Misi & Reward, Analisis, Pengaturan |
-| Data | PostgreSQL remote (tanpa database lokal), 5 tabel (`USERS`, `DAILY_QUESTS`, `ECO_PETS`, `POWER_SCHEMES`, `POWER_SESSIONS`) |
+| `src/EcoKoin.WPF` | Login, registrasi, pengaturan awal, Dashboard, Misi & Reward, Analisis, dan Pengaturan |
+| `src/EcoKoin.Core` | Model domain, layanan daya dan cuaca, kontrak API, dan akses data |
+| `src/EcoKoin.Api` | Autentikasi, data pengguna, dan layanan cuaca |
+| `src/EcoKoin.WinForms.Prototype` | Prototipe awal untuk tugas PBO |
+| `tests/EcoKoin.Core.Tests` | Pengujian logika domain, penyimpanan data, dan API |
 
-## Struktur Repositori (target)
-
-```
-EcoKoin/
-├── src/
-│   ├── EcoKoin.Core/                   Models, Services, ViewModels, Database/schema.sql
-│   ├── EcoKoin.WPF/                    Aplikasi desktop
-│   └── EcoKoin.WinForms.Prototype/     Arsip prototipe PBO
-├── tests/EcoKoin.Core.Tests/
-├── Database/                           arsip bukti ERD v1 (tidak dipakai aplikasi)
-└── docs/                               Dokumentasi lengkap
-```
-
-## Status Saat Ini
-
-Dokumentasi di `docs/` menjelaskan produk dalam kondisi target. Posisi repositori sekarang:
-
-- `EcoKoin.Core` (`src/EcoKoin.Core`) sudah berisi logika domain, `IAppRepository` + `PostgresRepository` (skema v2, PostgreSQL remote; SQLite hanya di proyek tes), `PowerMonitorService`, `WeatherService`, dan `MainViewModel` (async), dengan unit test di `tests/EcoKoin.Core.Tests`. Build/test dapat dijalankan di Linux: `dotnet test EcoKoin.sln`.
-- UI WPF (splash, login, registrasi, dashboard) dikerjakan tim UI; login/registrasi sudah memakai Core dan database PostgreSQL. `MainViewModel` belum terhubung ke dashboard.
-- Prototipe WinForms berjalan sebagai demo PBO dengan PostgreSQL.
-
-Perbandingan target vs saat ini dan roadmap: [docs/08-status-roadmap.md](docs/08-status-roadmap.md).
+Skema PostgreSQL berisi enam tabel: `USERS`, `DAILY_QUESTS`, `ECO_PETS`, `POWER_SCHEMES`, `POWER_SESSIONS`, dan `POWER_SAVER_PROGRESS`. Definisi tabel tersedia di [schema.sql](src/EcoKoin.Core/Database/schema.sql).
 
 ## Menjalankan
 
-Butuh Windows, .NET SDK 10, dan **server PostgreSQL** (persyaratan tugas tidak mengizinkan database lokal).
+**Dari paket Windows** — ekstrak ZIP, lalu buka `EcoKoin.WPF.exe`. Internet diperlukan untuk mengakses API. Pengguna baru bisa memilih **Daftar akun**. Mode bawaan memakai alamat API yang sudah dikonfigurasi di aplikasi.
+
+**Dari kode sumber** — jalankan dari root repositori di Windows dengan .NET SDK 10.
 
 ```powershell
-$env:ECOKOIN_DB_CONNECTION = "Host=<host>;Port=5432;Database=<db>;Username=<user>;Password=<password>;SSL Mode=Require"
-dotnet build EcoKoin.sln
-dotnet run --project src\EcoKoin.WPF
+dotnet run --project src/EcoKoin.WPF/EcoKoin.WPF.csproj
 ```
 
-Connection string tidak disimpan di repo; minta ke tim lewat kanal privat. Tanpa terminal: salin `src/EcoKoin.WPF/ecokoin.local.json.example` menjadi `ecokoin.local.json` dan isi nilainya (file ini di-git-ignore). Pengguna biasa tidak perlu konfigurasi apa pun: aplikasi memakai alamat `EcoKoin.Api` bawaan, dan password database serta API key cuaca tinggal di server ([docs/09-api.md](docs/09-api.md)). File di atas hanya untuk pengembang. Set `ECOKOIN_WEATHER_API_KEY` untuk fitur cuaca. Panduan lengkap (dan cara menjalankan kondisi repo saat ini): [docs/07-setup.md](docs/07-setup.md).
+**Membuat paket Windows x64** — distribusikan seluruh isi folder hasil publish, termasuk DLL yang diperlukan.
+
+```powershell
+dotnet publish src/EcoKoin.WPF/EcoKoin.WPF.csproj -c Release -r win-x64 --self-contained -o dist/EcoKoin
+```
+
+**Menjalankan pengujian otomatis**
+
+```powershell
+dotnet test tests/EcoKoin.Core.Tests/EcoKoin.Core.Tests.csproj
+```
+
+Konfigurasi koneksi PostgreSQL langsung tersedia untuk pengembangan. Lihat [setup](docs/07-setup.md) dan [konfigurasi API](docs/09-api.md) untuk detail mode koneksi dan konfigurasi server.
 
 ## Dokumentasi
 
