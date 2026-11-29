@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.codegraph/
+docs/
+tests/
+Database/
+src/EcoKoin.WPF/
+src/EcoKoin.WinForms.Prototype/
+*.md
+ecokoin.local.json
